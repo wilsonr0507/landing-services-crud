@@ -1,28 +1,32 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-
+import { FormsModule, FormGroup, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ContactService } from '../../services/contact';
 @Component({
   selector: 'app-contact',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './contact.html',
   styleUrl: './contact.css',
 })
 export class Contact {
-  nombre = '';
-  telefono = '';
-  mensaje = '';
+  contactForm = new FormGroup({
+    nombre: new FormControl('', Validators.required),
+    telefono: new FormControl('', Validators.required),
+    correo: new FormControl('', Validators.required),
+    mensaje: new FormControl('', Validators.required),
+  });
 
-  enviarWhatsApp() {
-    const numero = "573228479168"; // <-- TU NÚMERO AQUÍ
-    
-    const texto = `Hola, soy ${this.nombre}.
-Mi teléfono es ${this.telefono}.
-Necesito: ${this.mensaje}.`;
+  constructor(private contactService: ContactService) {}
 
-    const url = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
-
-    window.open(url, "_blank");
+  onSubmit() {
+    if (this.contactForm.valid) {
+      this.contactService.saveContact(this.contactForm.value)
+        .then(() => {
+          alert('Datos guardados exitosamente 🎉');
+          this.contactForm.reset();
+        })
+        .catch(err => console.error(err));
+    }
   }
 
 }
